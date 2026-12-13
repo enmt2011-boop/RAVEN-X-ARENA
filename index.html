@@ -3,216 +3,377 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RAVEN X - 2D ARENA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>RAVEN X | Zombie Outbreak</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Vazirmatn:wght@400;700;900&display=swap');
 *{box-sizing:border-box}
-body{margin:0;background:#080910;color:white;font-family:Arial,sans-serif;overflow-x:hidden}
-header{height:65px;background:#10111b;border-bottom:1px solid #ff304b;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
-.logo{font-size:23px;font-weight:900;color:#ff304b;letter-spacing:2px}
-.logo span{color:white}
-header small{color:#aaa}
-main{max-width:950px;margin:auto;padding:16px}
-.intro{text-align:center;padding:15px}
-.intro h1{font-size:clamp(28px,7vw,48px);margin:8px;color:#ff354e}
-.intro p{color:#999;font-size:13px}
-.panel{background:#121420;border:1px solid #303344;border-radius:15px;padding:12px;box-shadow:0 0 30px #ff153010}
-.hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px;font-size:13px}
-.hud b{color:#ff4056}
-canvas{display:block;width:100%;height:auto;background:#080c18;border:1px solid #34394c;border-radius:9px;touch-action:none}
-#overlay{position:relative;text-align:center;margin-top:-210px;height:210px;pointer-events:none}
-#message{font-size:25px;font-weight:bold;color:#ff4056;text-shadow:0 0 15px red}
-#submessage{font-size:13px;color:#ddd;margin:12px}
-button{border:0;border-radius:9px;padding:12px 20px;background:#ed2944;color:white;font-weight:bold;cursor:pointer}
-#start{pointer-events:auto}
-.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;direction:ltr}
-.pad{display:flex;gap:9px}
-.controls button{width:58px;height:54px;font-size:21px;padding:0;background:#252839;border:1px solid #555}
-.controls button:active{background:#e82c47}
-.fire{background:#a51d35!important;width:85px!important}
-.info{text-align:center;color:#777;font-size:12px;margin:17px}
+body{margin:0;overflow:hidden;background:#05090e;color:white;font-family:Vazirmatn,Arial;touch-action:none}
+canvas{display:block}
+#game{position:fixed;inset:0}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between}
+.brand{font:900 23px Orbitron;color:white;letter-spacing:3px;text-shadow:0 0 15px red;direction:ltr}
+.panel{background:#07121cdd;border:1px solid #3c7287;border-radius:10px;padding:10px 14px;backdrop-filter:blur(8px)}
+.stat{font:800 16px Orbitron;color:#55eaff}
+.health{position:absolute;top:85px;left:15px;width:170px}
+.bar{height:8px;background:#29343b;border-radius:10px;margin-top:7px}
+#healthbar{height:100%;width:100%;background:#ff304b;border-radius:10px}
+.ammo{position:absolute;bottom:20px;right:18px;font:800 28px Orbitron}
+.ammo small{font-size:12px;color:#4deaff}
+.wave{position:absolute;right:15px;top:85px;text-align:right}
+#crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:#aaf8ff}
+#crosshair:before{width:2px;height:22px;left:10px}
+#crosshair:after{height:2px;width:22px;top:10px}
+#menu{position:fixed;inset:0;background:linear-gradient(135deg,#05090fee,#160912ee);display:grid;place-items:center;z-index:10}
+.card{width:min(500px,92vw);padding:25px;border:1px solid #ff304b88;border-radius:18px;background:#0b121bea;box-shadow:0 0 60px #ff304b22;text-align:center}
+.logo{font:900 clamp(35px,8vw,60px) Orbitron;letter-spacing:4px;text-shadow:0 0 22px red;direction:ltr}
+.subtitle{color:#ff5268;letter-spacing:5px;font-size:11px;margin:6px 0 20px;direction:ltr}
+.desc{font-size:13px;color:#b9c9d2;line-height:2}
+.skins{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:20px 0}
+.skin{background:#111f2a;border:1px solid #456071;color:#dcebf2;border-radius:8px;padding:10px;font-weight:bold}
+.skin.active{border-color:#ff304b;background:#47101c;color:white;box-shadow:0 0 15px #ff304b55}
+#start{width:100%;padding:14px;background:linear-gradient(90deg,#c51b37,#ff5268);color:white;border:0;border-radius:9px;font-weight:900;font-size:15px}
+#touch{position:fixed;inset:0;display:none;pointer-events:none}
+.stick{position:absolute;bottom:24px;width:116px;height:116px;border-radius:50%;background:#081b2acc;border:1px solid #64eaff88;pointer-events:auto;touch-action:none}
+#moveStick{left:20px}
+#aimStick{right:20px;bottom:125px;border-color:#ff5268}
+.knob{position:absolute;width:44px;height:44px;left:35px;top:35px;border-radius:50%;background:#43cde8;border:1px solid #baf7ff;box-shadow:0 0 16px #43cde8}
+#aimKnob{background:#ff304b;border-color:#ffc1ca;box-shadow:0 0 16px #ff304b}
+.label{position:absolute;font:700 9px Orbitron;letter-spacing:1px;color:#ff8293;right:32px;bottom:245px}
+.buttons{position:absolute;right:22px;bottom:22px;display:flex;gap:9px;pointer-events:auto}
+.action{width:60px;height:60px;border-radius:50%;background:#122432dd;border:1px solid #4deaff;color:white;font-weight:bold;touch-action:none}
+#fire{width:74px;height:74px;background:#b91e39;border-color:#ff8495}
+#toast{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-weight:bold;text-shadow:0 2px 6px black;opacity:0}
+@media(pointer:coarse){#touch{display:block}.ammo{bottom:115px}}
 </style>
 </head>
 <body>
-<header>
- <div class="logo">RAVEN <span>X</span></div>
- <small>2D ARENA / V1.0</small>
-</header>
-<main>
- <div class="intro">
-  <h1>ENTER THE ARENA</h1>
-  <p>YOUR MISSION STARTS NOW</p>
+<div id="game"></div>
+<div id="hud">
+ <div class="top">
+  <div class="brand">RAVEN X</div>
+  <div class="panel">SCORE <span class="stat" id="score">0000</span></div>
+  <div class="panel">KILLS <span class="stat" id="kills">0</span></div>
  </div>
- <div class="panel">
-  <div class="hud">
-   <span>❤️ جان: <b id="hp">3</b></span>
-   <span>⭐ امتیاز: <b id="score">0</b></span>
-   <span>مرحله: <b id="level">1</b></span>
-   <span>👾 دشمن: <b id="left">0</b></span>
-  </div>
-  <canvas id="game" width="800" height="450"></canvas>
-  <div id="overlay">
-   <div id="message">RAVEN X</div>
-   <div id="submessage">آماده‌ای وارد میدان بشی؟</div>
-   <button id="start" onclick="startGame()">START GAME</button>
-  </div>
-  <div class="controls">
-   <div class="pad">
-    <button id="left">◀</button>
-    <button id="right">▶</button>
-    <button id="jump">⬆</button>
-   </div>
-   <button class="fire" id="fire">FIRE ✦</button>
-  </div>
- </div>
- <div class="info">کامپیوتر: کلیدهای جهت‌نما + Space برای شلیک و پرش | موبایل: دکمه‌های پایین</div>
-</main>
-<script>
-const c=document.getElementById('game'),ctx=c.getContext('2d');
-const $=id=>document.getElementById(id);
-let player,enemies,shots,particles,keys={},score,hp,level,frame,running,boss,raf;
-let stars=Array.from({length:90},()=>({x:Math.random()*800,y:Math.random()*450,s:Math.random()*2+1}));
-function startGame(){
- cancelAnimationFrame(raf);
- score=0;hp=3;level=1;frame=0;boss=false;
- player={x:100,y:340,w:35,h:52,vy:0,ground:true,cool:0,inv:0};
- enemies=[];shots=[];particles=[];
- running=true;
- $('overlay').style.display='none';
- updateHUD();spawnWave();draw();
-}
-function spawnWave(){
- let count=4+level*2;
- for(let i=0;i<count;i++)enemies.push({
-  x:850+i*110,y:350,w:34,h:42,hp:1,speed:1.2+level*.25,boss:false
- });
- if(level%3===0){
-  enemies.push({x:850,y:285,w:85,h:105,hp:12,speed:1.1,boss:true});
- }
-}
-function updateHUD(){
- $('hp').textContent=hp;$('score').textContent=score;
- $('level').textContent=level;$('left').textContent=enemies.length;
-}
-function shoot(){
- if(!running||player.cool>0)return;
- shots.push({x:player.x+player.w,y:player.y+20,v:9});
- player.cool=13;
-}
-function jump(){
- if(running&&player.ground){player.vy=-12;player.ground=false}
-}
-function move(id,key){
- const b=$(id);
- b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});
- ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false));
-}
-move('left','left');move('right','right');
-$('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
-$('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
-$('fire').addEventListener('pointerup',()=>{});
-document.addEventListener('keydown',e=>{
- keys[e.key.toLowerCase()]=true;
- if(e.code==='Space'){e.preventDefault();shoot()}
- if(e.key==='ArrowUp')jump();
-});
-document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function hit(a,b){
- return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-}
-function burst(x,y,color){
- for(let i=0;i<9;i++)particles.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,life:25,color});
-}
-function draw(){
- if(!running)return;
- frame++;
- ctx.clearRect(0,0,800,450);
- let bg=ctx.createLinearGradient(0,0,0,450);
- bg.addColorStop(0,'#101a32');bg.addColorStop(1,'#080910');
- ctx.fillStyle=bg;ctx.fillRect(0,0,800,450);
- stars.forEach(s=>{
-  s.x-=s.s*.25;if(s.x<0)s.x=800;
-  ctx.fillStyle='#8495b9';ctx.fillRect(s.x,s.y,s.s,s.s);
- });
- ctx.fillStyle='#20253b';ctx.fillRect(0,400,800,50);
- ctx.fillStyle='#ff304b';ctx.fillRect(0,400,800,3);
- for(let i=0;i<12;i++){
-  ctx.fillStyle='#202b45';ctx.fillRect(i*85+((frame*.5)%85),370,35,30);
- }
- if(keys.left||keys.arrowleft)player.x-=4.5;
- if(keys.right||keys.arrowright)player.x+=4.5;
- player.x=Math.max(0,Math.min(765,player.x));
- player.vy+=.55;player.y+=player.vy;
- if(player.y>=348){player.y=348;player.vy=0;player.ground=true}
- if(player.cool>0)player.cool--;
- if(player.inv>0)player.inv--;
- if(keys[' ']&&frame%9===0)shoot();
+ <div class="health panel">VITAL SIGNS <b id="hptext">100%</b><div class="bar"><div id="healthbar"></div></div></div>
+ <div class="wave panel"><b id="wave">WAVE 01</b><br><small id="threat">THREAT: LOW</small></div>
+ <div class="ammo panel"><span id="ammo">12</span><small> / <span id="reserve">72</span></small></div>
+ <div id="crosshair"></div>
+ <div id="toast"></div>
+</div>
 
- // Player
- if(player.inv===0||frame%6<3){
-  ctx.shadowColor='#36eaff';ctx.shadowBlur=18;
-  ctx.fillStyle='#31dff5';ctx.fillRect(player.x,player.y,player.w,player.h);
-  ctx.shadowBlur=0;
-  ctx.fillStyle='#101d31';ctx.fillRect(player.x+7,player.y+9,21,12);
-  ctx.fillStyle='white';ctx.fillRect(player.x+23,player.y+12,5,4);
-  ctx.fillStyle='#ff304b';ctx.fillRect(player.x+5,player.y+player.h-7,25,5);
- }
- // Shots
- shots.forEach(s=>{
-  s.x+=s.v;
-  ctx.shadowColor='#ffec66';ctx.shadowBlur=14;
-  ctx.fillStyle='#fff18a';ctx.fillRect(s.x,s.y,17,5);
-  ctx.shadowBlur=0;
- });
- shots=shots.filter(s=>s.x<820);
- // Enemies
- enemies.forEach(e=>{
-  e.x-=e.speed;
-  ctx.shadowColor=e.boss?'#ff174d':'#a32cff';ctx.shadowBlur=15;
-  ctx.fillStyle=e.boss?'#a21d46':'#7433a7';
-  ctx.fillRect(e.x,e.y,e.w,e.h);
-  ctx.shadowBlur=0;
-  ctx.fillStyle='#ff667d';ctx.fillRect(e.x+5,e.y+8,e.w-10,7);
-  ctx.fillStyle='#ddd';ctx.fillRect(e.x+e.w*.65,e.y+12,5,5);
-  if(e.boss){
-   ctx.fillStyle='#333';ctx.fillRect(e.x,e.y-12,e.w,6);
-   ctx.fillStyle='#ff304b';ctx.fillRect(e.x,e.y-12,e.w*Math.max(0,e.hp/12),6);
-  }
-  shots.forEach(s=>{
-   if(e.hp>0&&s.x>e.x&&s.x<e.x+e.w&&s.y>e.y&&s.y<e.y+e.h){
-    e.hp--;s.x=900;burst(s.x,e.y,'#ffec66');
-    if(e.hp<=0){score+=e.boss?100:10;burst(e.x,e.y,'#ff304b')}
+<div id="touch">
+ <div class="stick" id="moveStick"><div class="knob" id="moveKnob"></div></div>
+ <div class="label">AIM / LOOK</div>
+ <div class="stick" id="aimStick"><div class="knob" id="aimKnob"></div></div>
+ <div class="buttons">
+  <button class="action" id="reload">RELOAD</button>
+  <button class="action" id="dash">DASH</button>
+  <button class="action" id="fire">FIRE</button>
+ </div>
+</div>
+
+<div id="menu">
+ <div class="card">
+  <div class="logo">RAVEN X</div>
+  <div class="subtitle">ZOMBIE OUTBREAK 3D</div>
+  <p class="desc">شهر سقوط کرده است. در برابر موج زامبی‌ها زنده بمان!</p>
+  <p>انتخاب اسکین اپراتور</p>
+  <div class="skins">
+   <button class="skin active" data-skin="phantom">PHANTOM</button>
+   <button class="skin" data-skin="bloodhound">BLOODHOUND</button>
+   <button class="skin" data-skin="arctic">ARCTIC</button>
+  </div>
+  <button id="start">ورود به منطقه آلوده</button>
+  <p class="desc">برای اجرای بازی به اینترنت نیاز است.</p>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,player,clock;
+let started=false,dead=false;
+let hp=100,ammo=12,reserve=72,score=0,kills=0,wave=1;
+let zombies=[],keys={},move={x:0,y:0},aim={x:0,y:-1};
+let firing=false,reloading=false,lastShot=0,spawnTimer=0,dashUntil=0;
+let skin="phantom";
+
+const palettes={
+ phantom:{body:0x263e50,vest:0x101c27,shoulder:0x263e50,visor:0x35d8ed},
+ bloodhound:{body:0x632535,vest:0x1a0b12,shoulder:0x9d3047,visor:0xff304b},
+ arctic:{body:0xa8bac6,vest:0x354b5b,shoulder:0xd9e7ef,visor:0x8beeff}
+};
+const material=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+function box(w,h,d,m,x,y,z){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+ o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;
+}
+function init(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x080f16);
+ scene.fog=new THREE.FogExp2(0x080f16,.022);
+
+ camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,150);
+ renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ document.getElementById("game").appendChild(renderer.domElement);
+
+ scene.add(new THREE.HemisphereLight(0x9dc9df,0x20202a,1.5));
+ const light=new THREE.DirectionalLight(0xb4d4e5,2);
+ light.position.set(-12,22,10);light.castShadow=true;
+ light.shadow.mapSize.set(1024,1024);scene.add(light);
+
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(150,150),material(0x18232a));
+ floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(16,150),material(0x263139));
+ road.rotation.x=-Math.PI/2;road.position.y=.02;scene.add(road);
+
+ for(let side of [-1,1]){
+  for(let z=-55;z<=55;z+=18){
+   let x=side*(15+Math.random()*5),w=8+Math.random()*5,h=8+Math.random()*12,d=10+Math.random()*6;
+   box(w,h,d,material(0x303b42),x,h/2,z);
+   for(let yy=2;yy<h-1;yy+=3){
+    for(let xx=-w/2+1;xx<w/2-1;xx+=2.5){
+     box(.9,1.2,.12,material(Math.random()>.25?0x111a21:0x7d2638),x+xx,yy,z-d/2-.08);
+    }
    }
-  });
-  if(e.hp>0&&hit(player,e)&&player.inv===0){
-   hp--;player.inv=65;burst(player.x,player.y,'#ff304b');
-   updateHUD();
-   if(hp<=0)gameOver();
   }
- });
- enemies=enemies.filter(e=>e.hp>0&&e.x>-120);
- // Particles
- particles.forEach(p=>{
-  p.x+=p.vx;p.y+=p.vy;p.life--;
-  ctx.globalAlpha=Math.max(0,p.life/25);
-  ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4);
- });
- ctx.globalAlpha=1;
- particles=particles.filter(p=>p.life>0);
- if(enemies.length===0){
-  level++;spawnWave();
  }
- if(frame%10===0)updateHUD();
- raf=requestAnimationFrame(draw);
+ for(let i=0;i<35;i++){
+  let x=(Math.random()-.5)*25,z=(Math.random()-.5)*110;
+  if(Math.abs(x)<4)x+=Math.sign(x||1)*5;
+  box(1+Math.random(),.3,.8,material(0x111a21),x,.2,z);
+ }
+
+ player=new THREE.Group();scene.add(player);
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.75,4,8),material(0x263e50));
+ body.position.y=1.1;body.castShadow=true;player.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.29,10,8),material(0x9b9b78));
+ head.position.y=1.85;player.add(head);
+ const vest=new THREE.Mesh(new THREE.BoxGeometry(.8,.65,.42),material(0x101c27));
+ vest.position.set(0,1.25,0);player.add(vest);
+ const shoulders=[];
+ for(let s of [-1,1]){
+  const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.2,8,7),material(0x263e50));
+  shoulder.position.set(s*.45,1.45,0);player.add(shoulder);shoulders.push(shoulder);
+ }
+ const visor=new THREE.Mesh(new THREE.BoxGeometry(.38,.12,.08),material(0x35d8ed));
+ visor.position.set(0,1.88,-.25);player.add(visor);
+ const gun=new THREE.Mesh(new THREE.BoxGeometry(.15,.16,.85),material(0x101820));
+ gun.position.set(.35,1.4,-.55);player.add(gun);
+ player.userData.skinParts={body,vest,shoulders,visor};
+ player.position.set(0,0,0);
+ clock=new THREE.Clock();
+ camera.position.set(0,5,8);
+ camera.lookAt(0,1,0);
+ applySkin(skin);
+ animate();
 }
+
+function applySkin(name){
+ skin=name;
+ if(!player)return;
+ const c=palettes[name],p=player.userData.skinParts;
+ p.body.material.color.setHex(c.body);
+ p.vest.material.color.setHex(c.vest);
+ p.shoulders.forEach(s=>s.material.color.setHex(c.shoulder));
+ p.visor.material.color.setHex(c.visor);
+ p.visor.material.emissive.setHex(c.visor);
+}
+document.querySelectorAll(".skin").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll(".skin").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");applySkin(btn.dataset.skin);
+ };
+});
+
+function spawnZombie(){
+ const a=Math.random()*Math.PI*2,r=19+Math.random()*12;
+ const x=clamp(player.position.x+Math.sin(a)*r,-38,38);
+ const z=clamp(player.position.z+Math.cos(a)*r,-65,65);
+ const g=new THREE.Group();
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.72,3,7),material(0x536d51));
+ torso.position.y=1;g.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.27,8,7),material(0x87916c));
+ head.position.y=1.75;g.add(head);
+ const eyeMat=new THREE.MeshBasicMaterial({color:0xff304b});
+ for(let s of [-1,1]){
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.05,6,6),eyeMat);
+  eye.position.set(s*.11,1.78,-.22);g.add(eye);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.18,.75,.18),material(0x465b42));
+  arm.position.set(s*.45,1,-.05);g.add(arm);
+ }
+ g.position.set(x,0,z);scene.add(g);
+ zombies.push({g,hp:2,speed:1+Math.random()*.5,nextHit:0});
+}
+
+function showToast(t){
+ $("toast").textContent=t;$("toast").style.opacity=1;
+ clearTimeout(showToast.timer);
+ showToast.timer=setTimeout(()=>$("toast").style.opacity=0,1200);
+}
+function updateUI(){
+ $("score").textContent=String(score).padStart(4,"0");
+ $("kills").textContent=kills;
+ $("hptext").textContent=Math.ceil(hp)+"%";
+ $("healthbar").style.width=hp+"%";
+ $("ammo").textContent=ammo;
+ $("reserve").textContent=reserve;
+ $("wave").textContent="WAVE "+String(wave).padStart(2,"0");
+ $("threat").textContent=wave<3?"THREAT: LOW":wave<6?"THREAT: HIGH":"THREAT: CRITICAL";
+}
+
+function shoot(){
+ if(!started||dead||reloading||performance.now()-lastShot<250)return;
+ if(ammo<=0){showToast("مهمات تمام شد!");return;}
+ ammo--;lastShot=performance.now();
+ const dx=aim.x,dz=aim.y;
+ let best=null,bestDist=22;
+ for(const z of zombies){
+  const vx=z.g.position.x-player.position.x;
+  const vz=z.g.position.z-player.position.z;
+  const d=Math.hypot(vx,vz)||1;
+  const dot=(vx*dx+vz*dz)/d;
+  if(dot>.87&&d<bestDist){best=z;bestDist=d;}
+ }
+ if(best){
+  best.hp--;
+  best.g.position.x+=dx*.9;
+  best.g.position.z+=dz*.9;
+  if(best.hp<=0){
+   scene.remove(best.g);zombies=zombies.filter(z=>z!==best);
+   kills++;score+=100;
+   if(kills%8===0){wave++;showToast("WAVE "+wave);}
+  }
+ }
+ updateUI();
+}
+function reloadGun(){
+ if(reloading||ammo===12||reserve<=0)return;
+ reloading=true;showToast("در حال خشاب‌گذاری...");
+ setTimeout(()=>{
+  let n=Math.min(12-ammo,reserve);
+  ammo+=n;reserve-=n;reloading=false;updateUI();
+ },900);
+}
+function dash(){dashUntil=performance.now()+350;}
+
 function gameOver(){
- running=false;cancelAnimationFrame(raf);
- $('overlay').style.display='block';
- $('message').textContent='GAME OVER';
- $('submessage').textContent='امتیاز نهایی: '+score+' | مرحله: '+level;
- $('start').textContent='PLAY AGAIN';
- updateHUD();
+ dead=true;
+ $("menu").style.display="grid";
+ $("menu").innerHTML=`
+ <div class="card">
+ <div class="logo">RAVEN X</div>
+ <div class="subtitle">MISSION FAILED</div>
+ <p class="desc">امتیاز: ${score}<br>زامبی‌های حذف‌شده: ${kills}</p>
+ <button id="start" onclick="location.reload()">شروع دوباره</button>
+ </div>`;
 }
+
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ if(started&&!dead){
+  if(Math.hypot(aim.x,aim.y)>.01){
+   const forward=new THREE.Vector3(aim.x,0,aim.y);
+   player.rotation.y=Math.atan2(forward.x,-forward.z);
+  }
+  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-move.y;
+  let s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+move.x;
+  let len=Math.hypot(f,s);if(len>1){f/=len;s/=len;}
+  const speed=performance.now()<dashUntil?10:5;
+  const forward=new THREE.Vector3(aim.x,0,aim.y);
+  const right=new THREE.Vector3(-aim.y,0,aim.x);
+  player.position.addScaledVector(forward,f*speed*dt);
+  player.position.addScaledVector(right,s*speed*dt);
+  player.position.x=clamp(player.position.x,-42,42);
+  player.position.z=clamp(player.position.z,-68,68);
+
+  const target=player.position.clone().add(new THREE.Vector3(0,3,7.5));
+  camera.position.lerp(target,.09);
+  camera.lookAt(player.position.x,1.1,player.position.z-1.4);
+
+  spawnTimer-=dt;
+  if(spawnTimer<=0&&zombies.length<Math.min(5+wave*2,18)){
+   spawnZombie();spawnTimer=Math.max(.7,2.1-wave*.1);
+  }
+  for(const z of [...zombies]){
+   let dx=player.position.x-z.g.position.x;
+   let dz=player.position.z-z.g.position.z;
+   let d=Math.hypot(dx,dz)||1;
+   z.g.position.x+=dx/d*z.speed*dt;
+   z.g.position.z+=dz/d*z.speed*dt;
+   z.g.lookAt(player.position.x,0,player.position.z);
+   if(d<1.3&&performance.now()>z.nextHit){
+    hp-=7;z.nextHit=performance.now()+850;updateUI();
+    if(hp<=0){hp=0;updateUI();gameOver();}
+   }
+  }
+  if(firing)shoot();
+ }
+ renderer.render(scene,camera);
+}
+
+function bindStick(stickId,knobId,onMove,onEnd){
+ const el=$(stickId),knob=$(knobId);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();el.setPointerCapture(e.pointerId);onMove(e,el,knob);
+ });
+ el.addEventListener("pointermove",e=>{
+  if(e.buttons)onMove(e,el,knob);
+ });
+ el.addEventListener("pointerup",onEnd);
+ el.addEventListener("pointercancel",onEnd);
+}
+bindStick("moveStick","moveKnob",(e,el,knob)=>{
+ const r=el.getBoundingClientRect();
+ let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+ let d=Math.hypot(x,y),m=32;if(d>m){x=x/d*m;y=y/d*m;}
+ knob.style.transform=`translate(${x}px,${y}px)`;
+ move={x:x/m,y:y/m};
+},()=>{
+ move={x:0,y:0};$("moveKnob").style.transform="translate(0,0)";
+});
+bindStick("aimStick","aimKnob",(e,el,knob)=>{
+ const r=el.getBoundingClientRect();
+ let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+ let d=Math.hypot(x,y),m=32;if(d>m){x=x/d*m;y=y/d*m;}
+ knob.style.transform=`translate(${x}px,${y}px)`;
+ if(d>3){const l=Math.hypot(x,y);aim={x:x/l,y:y/l};}
+},()=>{
+ $("aimKnob").style.transform="translate(0,0)";
+});
+
+$("fire").addEventListener("pointerdown",e=>{e.preventDefault();firing=true;shoot();});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>$("fire").addEventListener(ev,()=>firing=false));
+$("reload").onclick=reloadGun;
+$("dash").onclick=dash;
+$("start").onclick=()=>{$("menu").style.display="none";started=true;showToast("ماموریت آغاز شد");};
+
+window.addEventListener("keydown",e=>{
+ keys[e.code]=true;
+ if(e.code==="KeyR")reloadGun();
+ if(e.code==="ShiftLeft")dash();
+ if(e.code==="Space")shoot();
+});
+window.addEventListener("keyup",e=>keys[e.code]=false);
+window.addEventListener("resize",()=>{
+ if(!camera||!renderer)return;
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+});
+
+init();updateUI();
+})();
 </script>
 </body>
 </html>
