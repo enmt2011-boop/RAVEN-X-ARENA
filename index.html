@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RAVEN X - 2D ARENA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080910;color:white;font-family:Arial,sans-serif;overflow-x:hidden}
+header{height:65px;background:#10111b;border-bottom:1px solid #ff304b;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.logo{font-size:23px;font-weight:900;color:#ff304b;letter-spacing:2px}
+.logo span{color:white}
+header small{color:#aaa}
+main{max-width:950px;margin:auto;padding:16px}
+.intro{text-align:center;padding:15px}
+.intro h1{font-size:clamp(28px,7vw,48px);margin:8px;color:#ff354e}
+.intro p{color:#999;font-size:13px}
+.panel{background:#121420;border:1px solid #303344;border-radius:15px;padding:12px;box-shadow:0 0 30px #ff153010}
+.hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px;font-size:13px}
+.hud b{color:#ff4056}
+canvas{display:block;width:100%;height:auto;background:#080c18;border:1px solid #34394c;border-radius:9px;touch-action:none}
+#overlay{position:relative;text-align:center;margin-top:-210px;height:210px;pointer-events:none}
+#message{font-size:25px;font-weight:bold;color:#ff4056;text-shadow:0 0 15px red}
+#submessage{font-size:13px;color:#ddd;margin:12px}
+button{border:0;border-radius:9px;padding:12px 20px;background:#ed2944;color:white;font-weight:bold;cursor:pointer}
+#start{pointer-events:auto}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;direction:ltr}
+.pad{display:flex;gap:9px}
+.controls button{width:58px;height:54px;font-size:21px;padding:0;background:#252839;border:1px solid #555}
+.controls button:active{background:#e82c47}
+.fire{background:#a51d35!important;width:85px!important}
+.info{text-align:center;color:#777;font-size:12px;margin:17px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">RAVEN <span>X</span></div>
+ <small>2D ARENA / V1.0</small>
+</header>
+<main>
+ <div class="intro">
+  <h1>ENTER THE ARENA</h1>
+  <p>YOUR MISSION STARTS NOW</p>
+ </div>
+ <div class="panel">
+  <div class="hud">
+   <span>❤️ جان: <b id="hp">3</b></span>
+   <span>⭐ امتیاز: <b id="score">0</b></span>
+   <span>مرحله: <b id="level">1</b></span>
+   <span>👾 دشمن: <b id="left">0</b></span>
+  </div>
+  <canvas id="game" width="800" height="450"></canvas>
+  <div id="overlay">
+   <div id="message">RAVEN X</div>
+   <div id="submessage">آماده‌ای وارد میدان بشی؟</div>
+   <button id="start" onclick="startGame()">START GAME</button>
+  </div>
+  <div class="controls">
+   <div class="pad">
+    <button id="left">◀</button>
+    <button id="right">▶</button>
+    <button id="jump">⬆</button>
+   </div>
+   <button class="fire" id="fire">FIRE ✦</button>
+  </div>
+ </div>
+ <div class="info">کامپیوتر: کلیدهای جهت‌نما + Space برای شلیک و پرش | موبایل: دکمه‌های پایین</div>
+</main>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d');
+const $=id=>document.getElementById(id);
+let player,enemies,shots,particles,keys={},score,hp,level,frame,running,boss,raf;
+let stars=Array.from({length:90},()=>({x:Math.random()*800,y:Math.random()*450,s:Math.random()*2+1}));
+function startGame(){
+ cancelAnimationFrame(raf);
+ score=0;hp=3;level=1;frame=0;boss=false;
+ player={x:100,y:340,w:35,h:52,vy:0,ground:true,cool:0,inv:0};
+ enemies=[];shots=[];particles=[];
+ running=true;
+ $('overlay').style.display='none';
+ updateHUD();spawnWave();draw();
+}
+function spawnWave(){
+ let count=4+level*2;
+ for(let i=0;i<count;i++)enemies.push({
+  x:850+i*110,y:350,w:34,h:42,hp:1,speed:1.2+level*.25,boss:false
+ });
+ if(level%3===0){
+  enemies.push({x:850,y:285,w:85,h:105,hp:12,speed:1.1,boss:true});
+ }
+}
+function updateHUD(){
+ $('hp').textContent=hp;$('score').textContent=score;
+ $('level').textContent=level;$('left').textContent=enemies.length;
+}
+function shoot(){
+ if(!running||player.cool>0)return;
+ shots.push({x:player.x+player.w,y:player.y+20,v:9});
+ player.cool=13;
+}
+function jump(){
+ if(running&&player.ground){player.vy=-12;player.ground=false}
+}
+function move(id,key){
+ const b=$(id);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false));
+}
+move('left','left');move('right','right');
+$('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
+$('fire').addEventListener('pointerup',()=>{});
+document.addEventListener('keydown',e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.code==='Space'){e.preventDefault();shoot()}
+ if(e.key==='ArrowUp')jump();
+});
+document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function hit(a,b){
+ return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+}
+function burst(x,y,color){
+ for(let i=0;i<9;i++)particles.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,life:25,color});
+}
+function draw(){
+ if(!running)return;
+ frame++;
+ ctx.clearRect(0,0,800,450);
+ let bg=ctx.createLinearGradient(0,0,0,450);
+ bg.addColorStop(0,'#101a32');bg.addColorStop(1,'#080910');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,800,450);
+ stars.forEach(s=>{
+  s.x-=s.s*.25;if(s.x<0)s.x=800;
+  ctx.fillStyle='#8495b9';ctx.fillRect(s.x,s.y,s.s,s.s);
+ });
+ ctx.fillStyle='#20253b';ctx.fillRect(0,400,800,50);
+ ctx.fillStyle='#ff304b';ctx.fillRect(0,400,800,3);
+ for(let i=0;i<12;i++){
+  ctx.fillStyle='#202b45';ctx.fillRect(i*85+((frame*.5)%85),370,35,30);
+ }
+ if(keys.left||keys.arrowleft)player.x-=4.5;
+ if(keys.right||keys.arrowright)player.x+=4.5;
+ player.x=Math.max(0,Math.min(765,player.x));
+ player.vy+=.55;player.y+=player.vy;
+ if(player.y>=348){player.y=348;player.vy=0;player.ground=true}
+ if(player.cool>0)player.cool--;
+ if(player.inv>0)player.inv--;
+ if(keys[' ']&&frame%9===0)shoot();
+
+ // Player
+ if(player.inv===0||frame%6<3){
+  ctx.shadowColor='#36eaff';ctx.shadowBlur=18;
+  ctx.fillStyle='#31dff5';ctx.fillRect(player.x,player.y,player.w,player.h);
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#101d31';ctx.fillRect(player.x+7,player.y+9,21,12);
+  ctx.fillStyle='white';ctx.fillRect(player.x+23,player.y+12,5,4);
+  ctx.fillStyle='#ff304b';ctx.fillRect(player.x+5,player.y+player.h-7,25,5);
+ }
+ // Shots
+ shots.forEach(s=>{
+  s.x+=s.v;
+  ctx.shadowColor='#ffec66';ctx.shadowBlur=14;
+  ctx.fillStyle='#fff18a';ctx.fillRect(s.x,s.y,17,5);
+  ctx.shadowBlur=0;
+ });
+ shots=shots.filter(s=>s.x<820);
+ // Enemies
+ enemies.forEach(e=>{
+  e.x-=e.speed;
+  ctx.shadowColor=e.boss?'#ff174d':'#a32cff';ctx.shadowBlur=15;
+  ctx.fillStyle=e.boss?'#a21d46':'#7433a7';
+  ctx.fillRect(e.x,e.y,e.w,e.h);
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#ff667d';ctx.fillRect(e.x+5,e.y+8,e.w-10,7);
+  ctx.fillStyle='#ddd';ctx.fillRect(e.x+e.w*.65,e.y+12,5,5);
+  if(e.boss){
+   ctx.fillStyle='#333';ctx.fillRect(e.x,e.y-12,e.w,6);
+   ctx.fillStyle='#ff304b';ctx.fillRect(e.x,e.y-12,e.w*Math.max(0,e.hp/12),6);
+  }
+  shots.forEach(s=>{
+   if(e.hp>0&&s.x>e.x&&s.x<e.x+e.w&&s.y>e.y&&s.y<e.y+e.h){
+    e.hp--;s.x=900;burst(s.x,e.y,'#ffec66');
+    if(e.hp<=0){score+=e.boss?100:10;burst(e.x,e.y,'#ff304b')}
+   }
+  });
+  if(e.hp>0&&hit(player,e)&&player.inv===0){
+   hp--;player.inv=65;burst(player.x,player.y,'#ff304b');
+   updateHUD();
+   if(hp<=0)gameOver();
+  }
+ });
+ enemies=enemies.filter(e=>e.hp>0&&e.x>-120);
+ // Particles
+ particles.forEach(p=>{
+  p.x+=p.vx;p.y+=p.vy;p.life--;
+  ctx.globalAlpha=Math.max(0,p.life/25);
+  ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4);
+ });
+ ctx.globalAlpha=1;
+ particles=particles.filter(p=>p.life>0);
+ if(enemies.length===0){
+  level++;spawnWave();
+ }
+ if(frame%10===0)updateHUD();
+ raf=requestAnimationFrame(draw);
+}
+function gameOver(){
+ running=false;cancelAnimationFrame(raf);
+ $('overlay').style.display='block';
+ $('message').textContent='GAME OVER';
+ $('submessage').textContent='امتیاز نهایی: '+score+' | مرحله: '+level;
+ $('start').textContent='PLAY AGAIN';
+ updateHUD();
+}
+</script>
+</body>
+</html>
